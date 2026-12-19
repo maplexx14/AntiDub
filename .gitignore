@@ -1,0 +1,6 @@
+.DS_Store
+.build/
+.build-manual/
+AntiDub.app/
+dist/
+*.xcuserstate
