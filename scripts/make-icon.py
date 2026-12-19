@@ -20,7 +20,7 @@ def find_mark_bbox(image: Image.Image) -> tuple[int, int, int, int]:
                 xs.append(x)
                 ys.append(y)
     if not xs:
-        raise RuntimeError("На изображении не найден светлый логотип")
+        raise RuntimeError("No light-colored logo mark was found in the image")
     return min(xs), min(ys), max(xs) + 1, max(ys) + 1
 
 
@@ -112,7 +112,7 @@ def make_menu_bar_icon(source: Image.Image, bbox: tuple[int, int, int, int], res
 
 def main() -> None:
     if len(sys.argv) != 2:
-        raise SystemExit(f"Использование: {sys.argv[0]} /путь/к/исходнику.jpg")
+        raise SystemExit(f"Usage: {sys.argv[0]} /path/to/source.jpg")
 
     source_path = Path(sys.argv[1])
     resources = Path(__file__).resolve().parent.parent / "Resources"
@@ -120,7 +120,7 @@ def main() -> None:
     bbox = find_mark_bbox(source)
     make_app_icon(source, bbox, resources)
     make_menu_bar_icon(source, bbox, resources)
-    print(f"Готово: {resources / 'AppIcon.icns'}")
+    print(f"Done: {resources / 'AppIcon.icns'}")
 
 
 if __name__ == "__main__":

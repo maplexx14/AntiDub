@@ -18,7 +18,7 @@ if [ -z "$SDK" ] || [ ! -d "$SDK" ]; then
     SDK="$(ls -d /Library/Developer/CommandLineTools/SDKs/MacOSX*.sdk 2>/dev/null | sort -V | tail -1 || true)"
 fi
 if [ -z "$SDK" ] || [ ! -d "$SDK" ]; then
-    echo "Не найден macOS SDK" >&2
+    echo "macOS SDK not found" >&2
     exit 1
 fi
 
