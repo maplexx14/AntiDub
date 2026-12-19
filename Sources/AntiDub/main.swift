@@ -23,14 +23,14 @@ private func clampedSpaceChatterWindow(_ value: Double) -> Double {
 final class AntiDubController: NSObject, NSApplicationDelegate, NSMenuDelegate {
     private let statusItem = NSStatusBar.system.statusItem(withLength: NSStatusItem.variableLength)
     private let statusMenuItem = NSMenuItem(title: "AntiDub", action: nil, keyEquivalent: "")
-    private let enabledMenuItem = NSMenuItem(title: "Включено", action: #selector(toggleEnabled), keyEquivalent: "")
+    private let enabledMenuItem = NSMenuItem(title: "Enabled", action: #selector(toggleEnabled), keyEquivalent: "")
     private let slider = NSSlider(value: defaultChatterWindowMilliseconds, minValue: minimumChatterWindowMilliseconds, maxValue: maximumChatterWindowMilliseconds, target: nil, action: nil)
     private let valueLabel = NSTextField(labelWithString: "")
     private let spaceSlider = NSSlider(value: defaultSpaceChatterWindowMilliseconds, minValue: minimumChatterWindowMilliseconds, maxValue: maximumChatterWindowMilliseconds, target: nil, action: nil)
     private let spaceValueLabel = NSTextField(labelWithString: "")
-    private let resetMenuItem = NSMenuItem(title: "Сбросить статистику", action: #selector(resetStatistics), keyEquivalent: "")
-    private let launchAtLoginMenuItem = NSMenuItem(title: "Запускать при входе", action: #selector(toggleLaunchAtLogin), keyEquivalent: "")
-    private let quitMenuItem = NSMenuItem(title: "Выйти", action: #selector(quit), keyEquivalent: "q")
+    private let resetMenuItem = NSMenuItem(title: "Reset Statistics", action: #selector(resetStatistics), keyEquivalent: "")
+    private let launchAtLoginMenuItem = NSMenuItem(title: "Launch at Login", action: #selector(toggleLaunchAtLogin), keyEquivalent: "")
+    private let quitMenuItem = NSMenuItem(title: "Quit AntiDub", action: #selector(quit), keyEquivalent: "q")
 
     private var filter = KeyDebounceFilter()
     private var eventTap: CFMachPort?
@@ -86,7 +86,7 @@ final class AntiDubController: NSObject, NSApplicationDelegate, NSMenuDelegate {
     private func configureStatusItem() {
         guard let button = statusItem.button else { return }
         updateStatusIndicator(active: true)
-        button.toolTip = "AntiDub: подавление двойных нажатий клавиатуры"
+        button.toolTip = "AntiDub: keyboard double-press suppression"
     }
 
     private func configureMenu() {
@@ -138,19 +138,19 @@ final class AntiDubController: NSObject, NSApplicationDelegate, NSMenuDelegate {
         ])
 
         let thresholdMenuItem = NSMenuItem()
-        thresholdMenuItem.title = "Окно подавления дребезга"
+        thresholdMenuItem.title = "Chatter Suppression Window"
         thresholdMenuItem.submenu = NSMenu()
-        let hintMenuItem = NSMenuItem(title: "Подавлять повторные нажатия в пределах:", action: nil, keyEquivalent: "")
+        let hintMenuItem = NSMenuItem(title: "Suppress repeated presses within:", action: nil, keyEquivalent: "")
         hintMenuItem.isEnabled = false
         thresholdMenuItem.submenu?.addItem(hintMenuItem)
         thresholdMenuItem.submenu?.addItem(NSMenuItem.separator())
-        let regularLabel = NSMenuItem(title: "Обычные клавиши", action: nil, keyEquivalent: "")
+        let regularLabel = NSMenuItem(title: "Regular Keys", action: nil, keyEquivalent: "")
         regularLabel.isEnabled = false
         thresholdMenuItem.submenu?.addItem(regularLabel)
         let regularViewItem = NSMenuItem()
         regularViewItem.view = regularContainer
         thresholdMenuItem.submenu?.addItem(regularViewItem)
-        let spaceLabel = NSMenuItem(title: "Пробел", action: nil, keyEquivalent: "")
+        let spaceLabel = NSMenuItem(title: "Space", action: nil, keyEquivalent: "")
         spaceLabel.isEnabled = false
         thresholdMenuItem.submenu?.addItem(spaceLabel)
         let thresholdViewItem = NSMenuItem()
@@ -225,8 +225,8 @@ final class AntiDubController: NSObject, NSApplicationDelegate, NSMenuDelegate {
     }
 
     private func updateThresholdLabels() {
-        valueLabel.stringValue = "\(Int(chatterWindowMilliseconds.rounded())) мс"
-        spaceValueLabel.stringValue = "\(Int(spaceChatterWindowMilliseconds.rounded())) мс"
+        valueLabel.stringValue = "\(Int(chatterWindowMilliseconds.rounded())) ms"
+        spaceValueLabel.stringValue = "\(Int(spaceChatterWindowMilliseconds.rounded())) ms"
         statusMenuItem.title = "AntiDub"
     }
 
@@ -234,13 +234,13 @@ final class AntiDubController: NSObject, NSApplicationDelegate, NSMenuDelegate {
         switch SMAppService.mainApp.status {
         case .enabled:
             launchAtLoginMenuItem.state = .on
-            launchAtLoginMenuItem.title = "Запускать при входе"
+            launchAtLoginMenuItem.title = "Launch at Login"
         case .requiresApproval:
             launchAtLoginMenuItem.state = .off
-            launchAtLoginMenuItem.title = "Запускать при входе (разрешите в Настройках)"
+            launchAtLoginMenuItem.title = "Launch at Login (Allow in Settings)"
         default:
             launchAtLoginMenuItem.state = .off
-            launchAtLoginMenuItem.title = "Запускать при входе"
+            launchAtLoginMenuItem.title = "Launch at Login"
         }
     }
 
@@ -256,7 +256,7 @@ final class AntiDubController: NSObject, NSApplicationDelegate, NSMenuDelegate {
             userInfo: Unmanaged.passUnretained(self).toOpaque()
         ) else {
             eventTapAvailable = false
-            lastError = "Нет доступа к Apple Events / Accessibility"
+            lastError = "No access to Apple Events / Accessibility"
             refreshStatus()
             return
         }
@@ -310,22 +310,22 @@ final class AntiDubController: NSObject, NSApplicationDelegate, NSMenuDelegate {
     private func refreshStatus() {
         if !eventTapAvailable {
             updateStatusIndicator(active: false, suffix: "!")
-            statusItem.button?.toolTip = "AntiDub: нужно разрешение Accessibility. \(lastError ?? "")"
-            statusMenuItem.title = "Статус: нет разрешения Accessibility"
+            statusItem.button?.toolTip = "AntiDub: Accessibility permission required. \(lastError ?? "")"
+            statusMenuItem.title = "Status: Accessibility permission required"
             return
         }
 
         if !enabled {
             updateStatusIndicator(active: false, suffix: "–")
-            statusItem.button?.toolTip = "AntiDub: фильтр выключен"
-            statusMenuItem.title = "Статус: выключено"
+            statusItem.button?.toolTip = "AntiDub: filter disabled"
+            statusMenuItem.title = "Status: disabled"
             return
         }
 
         updateStatusIndicator(active: true)
-        statusItem.button?.toolTip = "AntiDub: фильтр активен"
+        statusItem.button?.toolTip = "AntiDub: filter active"
         let statistics = filter.statistics
-        statusMenuItem.title = "События: \(statistics.observedKeyDowns), подавлено: \(statistics.suppressedKeyDowns), пробел: \(statistics.suppressedSpaceKeyDowns)/\(statistics.observedSpaceKeyDowns)"
+        statusMenuItem.title = "Events: \(statistics.observedKeyDowns), suppressed: \(statistics.suppressedKeyDowns), space: \(statistics.suppressedSpaceKeyDowns)/\(statistics.observedSpaceKeyDowns)"
     }
 
     private func updateStatusIndicator(active: Bool, suffix: String = "") {
